@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+  --font-headline: "Manrope", system-ui, sans-serif;
+  --font-display: "Manrope", system-ui, sans-serif;
+
+  --color-surface: #faf8fe;
+  --color-on-surface: #1a1b1f;
+  --color-primary: #030304;
+  --color-on-primary: #ffffff;
+  --color-secondary: #765840;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #fdd5b6;
+  --color-outline: #77767b;
+  --color-outline-variant: #c7c6ca;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f4f3f8;
+  --color-surface-container: #eeedf3;
+  --color-surface-container-high: #e9e7ed;
+  --color-surface-container-highest: #e3e2e7;
+  --color-on-surface-variant: #46464a;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: "Manrope", system-ui, sans-serif;
+  background-color: #faf8fe;
+  color: #1a1b1f;
+}
