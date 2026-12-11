@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useCart } from "@/lib/cart-context";
 import {
   Maximize2,
   Sparkles,
@@ -15,6 +17,8 @@ import {
 } from "lucide-react";
 
 export function HeroSection() {
+  const router = useRouter();
+  const { add } = useCart();
   const [selectedFinish, setSelectedFinish] = useState("Natural Nordic Oak");
   const [selectedUpholstery, setSelectedUpholstery] = useState("Chalk Ivory");
 
@@ -240,6 +244,7 @@ export function HeroSection() {
             <div className="flex flex-col gap-2.5 pt-2">
               <button
                 type="button"
+                onClick={() => { add("klint-recline", 1, 999); router.push("/cart"); }}
                 className="w-full h-12 rounded-xl bg-[#030304] text-white text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-[#1D1D1F] transition-all shadow-md"
               >
                 <ShoppingBag size={18} />

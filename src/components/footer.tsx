@@ -26,7 +26,7 @@ export function Footer() {
             <h4 className="font-label-md text-[12px] uppercase tracking-[0.04em] text-on-surface mb-5">Curated Collections</h4>
             <ul className="flex flex-col gap-2.5 font-body-sm text-[13px] text-on-surface-variant">
               {["Nordic White Oak Living", "Brushed Brass Series", "Optical Glass Illumination", "Monolithic Stone Forms", "Archive Collection 2025"].map(i => (
-                <li key={i}><Link href="/" className="hover:text-on-surface transition-colors">{i}</Link></li>
+                <li key={i}><Link href="/catalog" className="hover:text-on-surface transition-colors">{i}</Link></li>
               ))}
             </ul>
           </div>
@@ -36,7 +36,7 @@ export function Footer() {
             <h4 className="font-label-md text-[12px] uppercase tracking-[0.04em] text-on-surface mb-5">Client Services</h4>
             <ul className="flex flex-col gap-2.5 font-body-sm text-[13px] text-on-surface-variant">
               {["White Glove Delivery", "Trade & Architecture Program", "AR Spatial Consulting", "Material Warranty", "Restoration & Care"].map(i => (
-                <li key={i}><Link href="/" className="hover:text-on-surface transition-colors">{i}</Link></li>
+                <li key={i}><Link href="/catalog" className="hover:text-on-surface transition-colors">{i}</Link></li>
               ))}
             </ul>
           </div>
@@ -55,9 +55,9 @@ export function Footer() {
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#E5E5E7]/60">
           <span className="font-specs-code text-[12px] text-on-surface-variant tracking-[0.02em]">© 2025 ATELIER. All rights reserved.</span>
           <div className="flex items-center gap-6 font-specs-code text-[12px] text-on-surface-variant tracking-[0.02em]">
-            <Link href="/" className="hover:text-on-surface transition-colors">Privacy Policy</Link>
-            <Link href="/" className="hover:text-on-surface transition-colors">Terms of Specification</Link>
-            <Link href="/" className="hover:text-on-surface transition-colors">Sustainability Index</Link>
+            <Link href="/catalog" className="hover:text-on-surface transition-colors">Privacy Policy</Link>
+            <Link href="/catalog" className="hover:text-on-surface transition-colors">Terms of Specification</Link>
+            <Link href="/catalog" className="hover:text-on-surface transition-colors">Sustainability Index</Link>
           </div>
         </div>
       </div>

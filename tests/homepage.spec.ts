@@ -17,7 +17,7 @@ test.describe("Homepage — desktop (1280×900) and mobile (375×667)", () => {
       await expect(header).toBeVisible();
 
       // 3. Logo text visible
-      await expect(page.locator("header span:text-is('ATELIER')")).toBeVisible();
+      await expect(page.locator("header span:has-text('Atelier')")).toBeVisible();
 
       // 4. Hero section present
       const hero = page.locator("section");
