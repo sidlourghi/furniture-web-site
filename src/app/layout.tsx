@@ -1,5 +1,7 @@
+import "./globals.css";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { CartProvider } from "@/lib/cart-context";
 
 export const metadata = {
   title: "Atelier — Premium Furniture",
@@ -20,11 +22,13 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-surface text-on-surface font-sans antialiased flex flex-col min-h-screen">
-        <Header />
-        <main className="w-full pt-[80px] flex-1">
-          {children}
-        </main>
-        <Footer />
+        <CartProvider>
+          <Header />
+          <main className="w-full pt-[80px] flex-1">
+            {children}
+          </main>
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   );
