@@ -2,6 +2,7 @@
 import { useCart } from "@/lib/cart-context";
 import { useCartProducts } from "@/lib/use-cart-products";
 import { siteConfig } from "@/lib/config";
+import { ProductImage } from "@/components/product-image";
 import Link from "next/link";
 
 export default function CartClient() {
@@ -34,7 +35,7 @@ export default function CartClient() {
                 return (
                   <article key={it.slug} className="group flex gap-4 md:gap-6 bg-[#faf8fe] rounded-xl p-4 md:p-6 shadow-[0_1px_8px_rgba(0,0,0,0.04)] border border-[#E5E5E7]/60">
                     <Link href={`/product/${p.slug}`} className="w-24 h-24 md:w-28 md:h-28 shrink-0 rounded-lg bg-[#F5F5F7] overflow-hidden flex items-center justify-center">
-                      <img alt={p.name} className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-700" src={p.image} />
+                      <ProductImage alt={p.name} className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-700" src={p.image} />
                     </Link>
                     <div className="flex-1 min-w-0 flex flex-col justify-between">
                       <div>
