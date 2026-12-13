@@ -1,13 +1,15 @@
 import { createServerSupabaseClient, serverRoleKey, serverRoleSupabaseUrl } from "@/lib/supabase-server";
+import { getAdminUser } from "@/lib/admin-auth";
 import { createClient } from "@supabase/supabase-js";
 import { redirect, notFound } from "next/navigation";
+import Link from "next/link";
 import { OrderStatusForm } from "./order-status-form";
 
 export default async function AdminOrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createServerSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) redirect("/admin/login");
+  const user = await getAdminUser(supabase);
+  if (!user) redirect("/admin/login");
 
   const sb = createClient(serverRoleSupabaseUrl, serverRoleKey || "");
   // Fetch by UUID; id is the row UUID
@@ -61,7 +63,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
 
       <div className="flex gap-3 mb-6 items-start">
         <OrderStatusForm orderId={order.id} initialStatus={order.status} initialPaymentStatus={order.payment_status || "unverified"} />
-        <a href="/admin/orders" className="inline-flex items-center px-4 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-sm transition">Back to list</a>
+        <Link href="/admin/orders" className="inline-flex items-center px-4 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-sm transition">Back to list</Link>
       </div>
     </main>
   );

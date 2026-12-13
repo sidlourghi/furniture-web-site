@@ -1,12 +1,14 @@
 import { createServerSupabaseClient, serverRoleSupabaseUrl, serverRoleKey } from "@/lib/supabase-server";
+import { getAdminUser } from "@/lib/admin-auth";
 import { createClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { ProductRowActions } from "./row-actions";
 
 export default async function AdminProductsPage() {
   const supabase = await createServerSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) redirect("/admin/login");
+  const user = await getAdminUser(supabase);
+  if (!user) redirect("/admin/login");
 
   const url = serverRoleSupabaseUrl || (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/rest\/v1\/?$/, "");
   const key = serverRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -21,7 +23,7 @@ export default async function AdminProductsPage() {
     <main className="min-h-screen p-8 bg-neutral-950 text-neutral-50">
       <h1 className="text-3xl font-semibold tracking-tight mb-2">Admin — Products</h1>
       <p className="text-neutral-400 mb-6">Manage Atelier studio collection.</p>
-      <a href="/admin/products/edit" className="inline-block mb-6 px-4 py-2 bg-neutral-50 text-neutral-950 rounded font-medium text-sm hover:bg-white transition">+ New Product</a>
+      <Link href="/admin/products/edit" className="inline-block mb-6 px-4 py-2 bg-neutral-50 text-neutral-950 rounded font-medium text-sm hover:bg-white transition">+ New Product</Link>
 
       <table className="w-full text-sm border-collapse">
         <thead>
@@ -55,7 +57,7 @@ export default async function AdminProductsPage() {
         </tbody>
       </table>
 
-      <a href="/admin" className="inline-block mt-8 text-sm text-neutral-400 hover:text-white">Back to admin</a>
+      <Link href="/admin" className="inline-block mt-8 text-sm text-neutral-400 hover:text-white">Back to admin</Link>
     </main>
   );
 }

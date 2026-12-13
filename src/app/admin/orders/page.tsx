@@ -1,11 +1,13 @@
 import { createServerSupabaseClient, serverRoleKey, serverRoleSupabaseUrl } from "@/lib/supabase-server";
+import { getAdminUser } from "@/lib/admin-auth";
 import { createClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 export default async function AdminOrdersPage() {
   const supabase = await createServerSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) redirect("/admin/login");
+  const user = await getAdminUser(supabase);
+  if (!user) redirect("/admin/login");
 
   // Service-role only for server read (never exposed to browser)
   const sb = createClient(serverRoleSupabaseUrl, serverRoleKey || "");
@@ -42,7 +44,7 @@ export default async function AdminOrdersPage() {
           <tbody>
             {(orders || []).map((o: any) => (
               <tr key={o.id} className="border-b border-neutral-900 hover:bg-neutral-900/50">
-                <td className="py-3 pr-4 font-mono text-xs text-neutral-300"><a href={`/admin/orders/${o.id}`} className="underline decoration-neutral-600 hover:text-white">{o.order_id}</a></td>
+                <td className="py-3 pr-4 font-mono text-xs text-neutral-300"><Link href={`/admin/orders/${o.id}`} className="underline decoration-neutral-600 hover:text-white">{o.order_id}</Link></td>
                 <td className="py-3 pr-4">{o.customer_name}</td>
                 <td className="py-3 pr-4">{o.customer_phone}</td>
                 <td className="py-3 pr-4">{o.wilaya}</td>
