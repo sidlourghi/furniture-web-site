@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AddToBagButton } from "./add-to-bag-button";
+import { ProductImage } from "@/components/product-image";
 
 
 import { getProductBySlug } from "@/lib/products";
@@ -79,11 +80,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <div className="lg:col-span-7 flex flex-col gap-8">
               {/* Primary Gallery */}
               <div className="relative w-full rounded-2xl bg-[#F5F5F7] overflow-hidden shadow-sm group" id="galleryMain">
-                <img
-                  id="mainGalleryImg"
+                <ProductImage
                   src={mainImage.src}
                   alt={mainImage.alt}
                   className="w-full aspect-[4/3] md:aspect-[16/10] object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                  imgId="mainGalleryImg"
                 />
                 <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#1a1b1f]/10 via-transparent to-transparent" />
                 <div className="absolute top-4 left-4 flex items-center gap-2">
@@ -102,7 +103,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     className={`thumb-btn relative aspect-square rounded-xl bg-[#F5F5F7] overflow-hidden shadow-sm transition-all focus:outline-none ${i === 0 ? "ring-2 ring-[#1a1b1f] opacity-100" : "opacity-60 hover:opacity-100"}`}
                     aria-label={`View ${img.label}`}
                   >
-                    <img src={img.src} alt={img.alt} className="w-full h-full object-cover" />
+                    <ProductImage src={img.src} alt={img.alt} className="w-full h-full object-cover" />
                     <span className="absolute bottom-1.5 left-2 font-specs-code text-[10px] text-[#1a1b1f] bg-[#faf8fe]/90 px-1.5 py-0.5 rounded backdrop-blur">{img.label}</span>
                   </button>
                 ))}

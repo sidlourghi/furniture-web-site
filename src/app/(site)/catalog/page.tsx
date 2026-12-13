@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getProducts } from "@/lib/products";
 import { QuickAddButton } from "./quick-add-button";
+import { ProductImage } from "@/components/product-image";
 
 const CATEGORIES: Record<string, { title: string; subtitle: string; breadcrumb: string }> = {
   bedroom: { title: "Bedroom Sanctuary", subtitle: "Restful minimalism engineered with monolithic joinery, floating cantilevers, and acoustic textiles designed for architectural silence.", breadcrumb: "Bedroom" },
@@ -62,7 +63,7 @@ export default async function CatalogPage({ searchParams }: { searchParams?: Pro
                     </div>
                   ) : null}
                   <a href={`/product/${p.slug}`} className="w-full h-full flex items-center justify-center">
-                    <img alt={p.name} className="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-700 ease-out" src={p.image} />
+                    <ProductImage alt={p.name} className="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-700 ease-out" src={p.image} />
                   </a>
                 </div>
                 <div className="flex flex-col flex-1 justify-between">
