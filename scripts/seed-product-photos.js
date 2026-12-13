@@ -1,11 +1,15 @@
 // One-time pass to give every seeded product a real photo instead of the
-// single placeholder each got in scripts/seed-products.js.
+// single placeholder each got in scripts/seed-products.js. Every photo —
+// local or web-sourced — ends up resized and uploaded to Supabase Storage,
+// not hotlinked: hotlinked Unsplash URLs are slow/unreliable to fetch from
+// the Playwright-controlled browser in this environment (even though curl
+// reaches them fine), and the original SEED data already had one dead
+// Unsplash link, so storage is also the more durable choice.
 //
 // - klint-recline / aero-dining-chair: the user's own photos in
-//   furniture-assets/ (resized, uploaded to Supabase Storage).
-// - everything else: a category-matched photo found via web search and
-//   verified live, referenced directly by URL (same pattern products.ts
-//   already supports for the seed data — see mapRow's absolute-URL branch).
+//   furniture-assets/.
+// - everything else: a category-matched photo found via web search,
+//   verified live (200, image/jpeg) before being added here.
 //
 // Usage: node scripts/seed-product-photos.js
 
@@ -34,7 +38,8 @@ const LOCAL_PHOTOS = {
 };
 
 // Single web photo per product, for everything furniture-assets doesn't
-// cover. Each URL was verified live (200, image/jpeg) before being added.
+// cover. Each URL was verified live (200, image/jpeg) before being added;
+// downloaded and re-hosted in Supabase Storage rather than hotlinked.
 const WEB_PHOTOS = {
   "columnar-side-table": "https://images.unsplash.com/photo-1795640010496-c8c895835118",
   "monolith-console": "https://images.unsplash.com/photo-1759351020795-71561dd53314",
@@ -88,10 +93,18 @@ async function main() {
     const { data: product, error } = await sb.from("products").select("id").eq("slug", slug).single();
     if (error || !product) { console.error(`FAILED ${slug}: product not found`, error?.message); continue; }
 
+    const res = await fetch(`${photoUrl}?w=1200&q=80`);
+    if (!res.ok) { console.error(`download ${slug}:`, res.status); continue; }
+    const raw = Buffer.from(await res.arrayBuffer());
+    const buf = await sharp(raw).resize({ width: 1200, withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+
     await sb.from("product_photos").delete().eq("product_id", product.id);
-    const { error: photoErr } = await sb.from("product_photos").insert({ product_id: product.id, storage_path: `${photoUrl}?w=1200&q=80`, is_primary: true });
-    if (photoErr) { console.error(`photo for ${slug}:`, photoErr.message); continue; }
-    console.log(`seeded photos: ${slug} (1 web)`);
+    const filePath = `products/${product.id}/web.jpg`;
+    const { error: uploadErr } = await sb.storage.from("product-photos").upload(filePath, buf, { contentType: "image/jpeg", upsert: true });
+    if (uploadErr) { console.error(`upload ${slug}:`, uploadErr.message); continue; }
+    const { error: photoErr } = await sb.from("product_photos").insert({ product_id: product.id, storage_path: filePath, is_primary: true });
+    if (photoErr) { console.error(`photo row for ${slug}:`, photoErr.message); continue; }
+    console.log(`seeded photos: ${slug} (1 web, re-hosted)`);
   }
 
   console.log("Done.");

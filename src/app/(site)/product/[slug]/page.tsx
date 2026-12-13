@@ -304,9 +304,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
-                { title: "Viggo Pedestal Stand", price: "$1,120", tag: "SOLID TRAVERTINE", image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=600&q=80", alt: "Pedestal stand" },
-                { title: "Alabaster Floor Column", price: "$890", tag: "BRUSHED BRASS", image: "https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=600&q=80", alt: "Floor lamp" },
-                { title: "Saltholm Wool Area Rug", price: "$2,200", tag: "NEW ZEALAND WOOL", image: "https://images.unsplash.com/photo-1594620302200-9a7625a1a006?w=600&q=80", alt: "Wool rug" },
+                { title: "Viggo Pedestal Stand", price: "$1,120", tag: "SOLID TRAVERTINE", image: "/related/pedestal-stand.jpg", alt: "Pedestal stand" },
+                { title: "Alabaster Floor Column", price: "$890", tag: "BRUSHED BRASS", image: "/related/floor-lamp.jpg", alt: "Floor lamp" },
+                { title: "Saltholm Wool Area Rug", price: "$2,200", tag: "NEW ZEALAND WOOL", image: "/related/wool-rug.jpg", alt: "Wool rug" },
               ].map(r => (
                 <a key={r.title} href="/catalog" className="group rounded-2xl bg-[#faf8fe] border border-[#E5E5E7]/60 p-5 flex flex-col gap-4 shadow-[0_1px_8px_rgba(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 transition-all duration-500 focus:outline-none">
                   <div className="aspect-[4/3] rounded-xl bg-[#F5F5F7] overflow-hidden relative">
