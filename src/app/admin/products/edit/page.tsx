@@ -1,11 +1,13 @@
 import { createServerSupabaseClient, serverRoleSupabaseUrl, serverRoleKey } from "@/lib/supabase-server";
+import { getAdminUser } from "@/lib/admin-auth";
 import { createClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 export default async function AdminProductEditPage({ searchParams }: { searchParams?: Promise<{ id?: string } | { [key: string]: string | string[] | undefined }> }) {
   const supabase = await createServerSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) redirect("/admin/login");
+  const user = await getAdminUser(supabase);
+  if (!user) redirect("/admin/login");
 
   const sp = await searchParams;
   const id = typeof sp === "object" && sp !== null ? (sp.id as string || "") : "";
@@ -19,7 +21,7 @@ export default async function AdminProductEditPage({ searchParams }: { searchPar
     product = data;
   }
 
-  if (id && !product) return <main className="min-h-screen p-8 bg-neutral-950 text-neutral-50"><h1>Product not found</h1><a href="/admin/products" className="text-neutral-400">Back</a></main>;
+  if (id && !product) return <main className="min-h-screen p-8 bg-neutral-950 text-neutral-50"><h1>Product not found</h1><Link href="/admin/products" className="text-neutral-400">Back</Link></main>;
 
   const isCreate = !product;
   product = product || { id: "", slug: "", name: "", price_base: 0, category: "", description: "", active: true, stock_quantity: 0, stock_low_threshold: 3 };
@@ -58,7 +60,7 @@ export default async function AdminProductEditPage({ searchParams }: { searchPar
         <p className="text-xs text-neutral-500">Upload new photos only if you want to replace existing images.</p>
         <button type="submit" className="w-full py-3 bg-neutral-50 text-neutral-950 rounded font-medium hover:bg-white transition">Update Product</button>
       </form>
-      <a href="/admin/products" className="inline-block mt-6 text-sm text-neutral-400 hover:text-white">Back to products</a>
+      <Link href="/admin/products" className="inline-block mt-6 text-sm text-neutral-400 hover:text-white">Back to products</Link>
     </main>
   );
 }
