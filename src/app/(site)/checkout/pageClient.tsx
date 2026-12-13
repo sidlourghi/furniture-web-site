@@ -1,7 +1,7 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useCart } from "@/lib/cart-context";
-import { getProductBySlug } from "@/lib/products";
+import { useCartProducts } from "@/lib/use-cart-products";
 import Link from "next/link";
 import { buildWhatsAppMessage, getWhatsAppUrl } from "@/lib/whatsapp";
 import { siteConfig } from "@/lib/config";
@@ -15,17 +15,7 @@ export default function CheckoutPageClient() {
   const [form, setForm] = useState({ name: "", phone: "", wilaya: "", address: "", notes: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [products, setProducts] = useState<Record<string, any>>({});
-  useEffect(() => {
-    Promise.all(items.map(async (it) => {
-      const p = await getProductBySlug(it.slug);
-      return [it.slug, p] as const;
-    })).then(results => {
-      const map: Record<string, any> = {};
-      results.forEach(([k, v]) => { if (v) map[k] = v; });
-      setProducts(map);
-    });
-  }, [items]);
+  const products = useCartProducts(items);
 
   const subtotal = items.reduce((s, it) => {
     const p = products[it.slug];
@@ -55,7 +45,7 @@ export default function CheckoutPageClient() {
           wilaya: form.wilaya,
           delivery_address: form.address,
           notes: form.notes || null,
-          items: items.map((it: any) => ({ slug: it.slug, qty: it.qty || 1, price_base: (products[it.slug]?.price_base || 0) })),
+          items: items.map((it) => ({ slug: it.slug, qty: it.qty || 1, price_base: (products[it.slug]?.price_base || 0) })),
           subtotal,
         }),
       });
@@ -65,13 +55,13 @@ export default function CheckoutPageClient() {
         return;
       }
       const data = await res.json();
-      setOrderedItems(items.map((it: any) => ({ slug: it.slug, qty: it.qty || 1, price_base: (products[it.slug]?.price_base || 0) })));
+      setOrderedItems(items.map((it) => ({ slug: it.slug, qty: it.qty || 1, price_base: (products[it.slug]?.price_base || 0) })));
       setOrderedSubtotal(subtotal);
       setOrderId(data.order_id || "");
       clear();
       setSubmitted(true);
-    } catch (err: any) {
-      setErrors({ submit: err?.message || "Network error. Please retry." });
+    } catch (err) {
+      setErrors({ submit: err instanceof Error ? err.message : "Network error. Please retry." });
     }
   };
 
@@ -102,10 +92,10 @@ export default function CheckoutPageClient() {
                 <h3 className="font-label-md text-[11px] uppercase tracking-[0.06em] text-on-surface-variant mb-2">Order Summary</h3>
                 <ul className="font-body-sm text-[13px] text-[#1a1b1f]">
                   {orderedItems.map((it) => (
-                    <li key={it.slug} className="flex justify-between py-1 border-b border-[#E5E5E7]/40"><span>{it.slug} × {it.qty}</span><span>${(it.price_base * it.qty).toLocaleString()}</span></li>
+                    <li key={it.slug} className="flex justify-between py-1 border-b border-[#E5E5E7]/40"><span>{it.slug} × {it.qty}</span><span>{siteConfig.currencySymbol}{(it.price_base * it.qty).toLocaleString()}</span></li>
                   ))}
                 </ul>
-                <div className="flex justify-between font-headline-sm text-[16px] mt-2 border-t border-[#E5E5E7]/60 pt-2"><span>Total</span><span>${orderedSubtotal.toLocaleString()}</span></div>
+                <div className="flex justify-between font-headline-sm text-[16px] mt-2 border-t border-[#E5E5E7]/60 pt-2"><span>Total</span><span>{siteConfig.currencySymbol}{orderedSubtotal.toLocaleString()}</span></div>
               </div>
               <div>
                 <h3 className="font-label-md text-[11px] uppercase tracking-[0.06em] text-on-surface-variant mb-2">Customer Details</h3>
@@ -239,13 +229,13 @@ export default function CheckoutPageClient() {
                     <div key={it.slug} className="flex gap-3 items-center">
                       <div className="w-12 h-12 rounded-lg bg-[#fff] border border-[#E5E5E7]/60 overflow-hidden shrink-0 flex items-center justify-center"><span className="font-specs-code text-[10px] text-[#86868B]">{it.slug.slice(0,3)}</span></div>
                       <div className="min-w-0 flex-1"><p className="font-headline-sm text-[15px] truncate">{it.slug}</p><p className="font-specs-code text-[11px] text-[#86868B]">Qty: {it.qty}</p></div>
-                      <span className="font-headline-sm text-[14px]">${((products[it.slug]?.price_base || 0) * it.qty).toLocaleString()}</span>
+                      <span className="font-headline-sm text-[14px]">{siteConfig.currencySymbol}{((products[it.slug]?.price_base || 0) * it.qty).toLocaleString()}</span>
                     </div>
                   ))}
                 </div>
-                <div className="border-t border-[#E5E5E7]/60 pt-4 flex items-center justify-between mb-2"><span className="font-body-sm text-[13px]">Subtotal</span><span className="font-headline-sm text-[16px]">${subtotal.toLocaleString()}</span></div>
+                <div className="border-t border-[#E5E5E7]/60 pt-4 flex items-center justify-between mb-2"><span className="font-body-sm text-[13px]">Subtotal</span><span className="font-headline-sm text-[16px]">{siteConfig.currencySymbol}{subtotal.toLocaleString()}</span></div>
                 <div className="flex items-center justify-between mb-4 font-body-sm text-[13px] text-[#77767b]"><span>Shipping</span><span>White-Glove (Complimentary)</span></div>
-                <div className="border-t border-[#E5E5E7]/60 pt-4 flex items-baseline justify-between"><span className="font-headline-sm text-[18px]">Estimated Total</span><span className="font-headline-md text-[20px] text-[#1a1b1f] font-semibold">${subtotal.toLocaleString()}</span></div>
+                <div className="border-t border-[#E5E5E7]/60 pt-4 flex items-baseline justify-between"><span className="font-headline-sm text-[18px]">Estimated Total</span><span className="font-headline-md text-[20px] text-[#1a1b1f] font-semibold">{siteConfig.currencySymbol}{subtotal.toLocaleString()}</span></div>
               </div>
             </aside>
 
@@ -266,7 +256,10 @@ export default function CheckoutPageClient() {
                   </div>
                   <div>
                     <label htmlFor="wilaya" className="font-label-md text-[11px] uppercase tracking-[0.04em] text-on-surface-variant mb-1 block">Wilaya <span className="text-[#ba1a1a]">*</span></label>
-                    <input id="wilaya" value={form.wilaya} onChange={e => setForm({ ...form, wilaya: e.target.value })} className="w-full rounded-lg bg-[#F5F5F7] border border-[#E5E5E7]/60 px-3 py-2.5 text-[15px] text-[#1a1b1f] focus:outline-none focus:ring-2 focus:ring-[#1a1b1f]/10 focus:border-[#1a1b1f]/30 transition" placeholder="Algiers, Oran, Constantine..." />
+                    <select id="wilaya" value={form.wilaya} onChange={e => setForm({ ...form, wilaya: e.target.value })} className="w-full rounded-lg bg-[#F5F5F7] border border-[#E5E5E7]/60 px-3 py-2.5 text-[15px] text-[#1a1b1f] focus:outline-none focus:ring-2 focus:ring-[#1a1b1f]/10 focus:border-[#1a1b1f]/30 transition">
+                      <option value="">Select wilaya...</option>
+                      {siteConfig.supportedWilayas.map((w) => <option key={w} value={w}>{w}</option>)}
+                    </select>
                     {errors.wilaya && <p className="text-[#ba1a1a] text-[12px] mt-1">{errors.wilaya}</p>}
                   </div>
                   <div>

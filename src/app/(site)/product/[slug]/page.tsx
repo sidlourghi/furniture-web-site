@@ -1,8 +1,7 @@
 
 
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
 import Link from "next/link";
+import { AddToBagButton } from "./add-to-bag-button";
 
 
 import { getProductBySlug } from "@/lib/products";
@@ -55,9 +54,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const mainImage = p.images[0];
 
   return (
-    <>
-      <Header />
-      <main className="w-full pt-[80px] bg-[#faf8fe] min-h-screen font-body-md text-body-md text-[#1a1b1f]">
+    <div className="w-full bg-[#faf8fe] min-h-screen font-body-md text-body-md text-[#1a1b1f]">
         {/* Breadcrumb / Spec Ribbon */}
         <section className="max-w-[1440px] mx-auto px-[1.25rem] md:px-[3rem] pt-6 pb-2">
           <nav aria-label="Breadcrumb" className="flex items-center justify-between mb-4">
@@ -263,20 +260,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </button>
 
               {/* Quantity + Add to Bag */}
-              <form method="post" action="#" className="flex flex-col gap-3 pt-2">
-                <div className="flex items-center gap-3">
-                  <label htmlFor="qty" className="font-label-md text-[11px] uppercase tracking-[0.08em] text-[#1a1b1f] font-semibold shrink-0">Quantity</label>
-                  <input id="qty" name="qty" type="number" min={1} defaultValue={1} className="w-16 px-3 py-2 rounded-lg border border-[#E5E5E7]/60 bg-white text-[#1a1b1f] font-body-sm text-[14px] focus:outline-none focus:ring-2 focus:ring-[#1a1b1f]/10" />
-                </div>
-                <button id="addToBagBtn" type="submit" disabled={isOutOfStock} className={`w-full py-4 px-6 rounded-xl text-white font-headline-sm text-[16px] font-semibold transition-all flex items-center justify-center gap-2 shadow-md ${isOutOfStock ? 'bg-neutral-400 cursor-not-allowed opacity-60' : 'bg-[#1a1b1f] hover:bg-[#2D2D2F] active:scale-[0.99]'}`}>
-                  <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
-                  <span id="addToBagLabel">{isOutOfStock ? 'Out of Stock' : 'Add to Bag — ' + p.price}</span>
-                </button>
-                <button type="button" className="w-full py-3.5 px-6 rounded-xl bg-[#F5F5F7] text-[#1a1b1f] font-body-md text-[15px] font-medium hover:bg-[#eeedf3] transition-colors flex items-center justify-center gap-2">
-                  <span className="font-specs-code text-[10px] uppercase tracking-widest text-[#77767b]">Pay with</span>
-                  <span className="font-headline-sm text-[15px] text-[#1a1b1f]">Apple Pay</span>
-                </button>
-              </form>
+              <AddToBagButton slug={product.slug} stockQuantity={effectiveStock} label={'Add to Bag — ' + p.price} isOutOfStock={isOutOfStock} />
 
               {/* Trust */}
               <div className="grid grid-cols-1 gap-3 pt-3">
@@ -338,7 +322,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </div>
           </section>
         </section>
-      </main>
 
 <script dangerouslySetInnerHTML={{ __html: `
 (function() {
@@ -368,7 +351,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       });
     });
 
-    // Fabric selection
+    // Fabric selection (visual only — price intentionally unaffected; no per-fabric pricing data exists)
     document.querySelectorAll('.fabric-opt').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.fabric-opt').forEach(b => {
@@ -379,53 +362,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         btn.classList.add('ring-2', 'ring-[#1a1b1f]', 'bg-[#F5F5F7]');
         const lbl = document.getElementById('fabric-label');
         if (lbl) lbl.textContent = btn.querySelector('span.font-label-sm')?.textContent || '';
-        const priceEl = document.getElementById('priceDisplay');
-        if (priceEl) {
-          const base = 3450; // simplified; will use data attribute ideally
-          // Skip price update to avoid needing data-attrs for all products; just leave current price
-        }
-        const bagEl = document.getElementById('addToBagLabel');
-        if (bagEl) bagEl.textContent = 'Add to Bag — $3,450';
       });
     });
-    // Form submission -> Add to Cart
-    const form = document.getElementById('addToBagBtn')?.closest('form');
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        const btn = document.getElementById('addToBagBtn');
-        if (btn && btn.disabled) { e.preventDefault(); return; }
-        e.preventDefault();
-        const qty = parseInt(document.getElementById('qty')?.value || '1', 10);
-        const stockQuantity = ${effectiveStock};
-        if (stockQuantity === 0) return;
-        try {
-          const raw = localStorage.getItem('atelier_cart');
-          const cart = raw ? JSON.parse(raw) : [];
-          const slug = window.location.pathname.split('/').filter(Boolean).pop();
-          if (slug) {
-            const existing = cart.find((i) => i.slug === slug);
-            const maxAdd = Math.max(0, stockQuantity - ((existing?.qty || 0)));
-            const allowedQty = Math.min(qty, maxAdd);
-            if (allowedQty <= 0) {
-              // Show small message (reuse existing style: inline text under button area)
-              const msgEl = document.getElementById('cartStockMsg');
-              if (msgEl) msgEl.textContent = 'Cannot add: exceeds available stock';
-              return;
-            }
-            if (existing) existing.qty += allowedQty;
-            else cart.push({ slug, qty: allowedQty, stock_quantity: stockQuantity });
-            localStorage.setItem('atelier_cart', JSON.stringify(cart));
-            window.location.href = '/cart';
-          }
-        } catch (err) {}
-      });
-    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
 ` }} />
-
-      <Footer />
-    </>
+    </div>
   );
 }
