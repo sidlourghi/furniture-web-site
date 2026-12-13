@@ -16,7 +16,14 @@ export async function createServerSupabaseClient() {
           return cookieStore.getAll();
         },
         setAll(cookies: { name: string; value: string; options?: Record<string, any> }[]) {
-          cookies.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          try {
+            cookies.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          } catch {
+            // Next.js only allows cookie writes from a Server Action or Route
+            // Handler. Server Components (every page here) call this during a
+            // session-refresh attempt; there's no middleware to do the write
+            // instead, so it's a no-op read-only render — safe to ignore.
+          }
         },
       },
     }
