@@ -1,5 +1,3 @@
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
 import Link from "next/link";
 import { getProducts } from "@/lib/products";
 import { QuickAddButton } from "./quick-add-button";
@@ -19,9 +17,7 @@ export default async function CatalogPage({ searchParams }: { searchParams?: Pro
   const catConfig = CATEGORIES[categoryFilter || ''] || { title: "Living & Dining Collection", subtitle: "Sculptural seating and monolithic tables carved from slow-growth Scandinavian timber and Italian travertine.", breadcrumb: "Living & Dining" };
   const products = await getProducts(categoryFilter, queryParam);
   return (
-    <>
-      <Header />
-      <main className="w-full pt-[80px] bg-[#faf8fe] min-h-screen">
+    <div className="w-full bg-[#faf8fe] min-h-screen">
         <section className="w-full max-w-[1440px] mx-auto px-[1.25rem] md:px-[3rem] pt-[3rem] pb-[1.25rem]">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-specs-code text-[11px] text-[#77767b] uppercase tracking-[0.04em] mb-6">
             <Link href="/" className="hover:text-[#1a1b1f] transition-colors">Home</Link>
@@ -97,8 +93,6 @@ export default async function CatalogPage({ searchParams }: { searchParams?: Pro
           </div>
           )}
         </section>
-      </main>
-      <Footer />
-    </>
+    </div>
   );
 }
