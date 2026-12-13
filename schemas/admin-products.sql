@@ -40,9 +40,19 @@ CREATE TABLE IF NOT EXISTS product_photos (
 );
 
 ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE product_colors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE product_sizes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE product_specs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE product_photos ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY products_select ON products FOR SELECT USING (true);
 CREATE POLICY products_insert ON products FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
+-- Child tables are only ever written through the service-role key (admin API
+-- routes), so they need a public SELECT policy but no insert/update policy.
+CREATE POLICY product_colors_select ON product_colors FOR SELECT USING (true);
+CREATE POLICY product_sizes_select ON product_sizes FOR SELECT USING (true);
+CREATE POLICY product_specs_select ON product_specs FOR SELECT USING (true);
+CREATE POLICY product_photos_select ON product_photos FOR SELECT USING (true);
 
 CREATE OR REPLACE FUNCTION create_order_atomic(
   p_customer_name text,
