@@ -89,11 +89,16 @@ async function main() {
       continue;
     }
 
-    await sb.from("product_photos").delete().eq("product_id", product.id);
-    const { error: photoErr } = await sb
-      .from("product_photos")
-      .insert({ product_id: product.id, storage_path: p.image, is_primary: true });
-    if (photoErr) console.error(`photo for ${p.slug}:`, photoErr.message);
+    // Only seed a placeholder photo if this product has none — re-running
+    // this script (e.g. to top up stock) must not clobber the real photos
+    // scripts/seed-product-photos.js already set up.
+    const { count } = await sb.from("product_photos").select("id", { count: "exact", head: true }).eq("product_id", product.id);
+    if (!count) {
+      const { error: photoErr } = await sb
+        .from("product_photos")
+        .insert({ product_id: product.id, storage_path: p.image, is_primary: true });
+      if (photoErr) console.error(`photo for ${p.slug}:`, photoErr.message);
+    }
 
     console.log(`seeded ${p.slug}`);
   }
