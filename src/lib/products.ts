@@ -71,7 +71,7 @@ function mapRow(r: ProductRow): Product {
     .slice()
     .sort((a, b) => (a.is_primary ? -1 : 1) - (b.is_primary ? -1 : 1))
     .map((ph) => ({
-      src: ph.storage_path && base ? `${base}/storage/v1/object/public/product-photos/${ph.storage_path}` : "",
+      src: !ph.storage_path ? "" : /^https?:\/\//.test(ph.storage_path) ? ph.storage_path : base ? `${base}/storage/v1/object/public/product-photos/${ph.storage_path}` : "",
       alt: r.name,
       label: ph.is_primary ? "Primary" : "Detail",
     }))
