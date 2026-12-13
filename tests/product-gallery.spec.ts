@@ -12,26 +12,23 @@ test("product thumbnail gallery — click, state, responsive, images, no errors"
   await expect(page.locator("h1")).toContainText("Klint Recline");
   await expect(page.locator("#mainGalleryImg")).toBeVisible();
 
-  // Thumbnail strip
+  // Thumbnail strip — klint-recline has a 3-photo gallery
   const thumbs = page.locator(".thumb-btn");
-  await expect(thumbs).toHaveCount(1); // seed has single image; JSX renders 1
+  await expect(thumbs).toHaveCount(3);
 
   // Click thumbnail and verify state change
   await thumbs.first().click();
   await expect(page.locator(".thumb-btn.ring-2")).toBeVisible();
 
-  // No broken images (wait for external images; skip unsplash naturalWidth=0 in headless environment)
+  // No broken images (all photos are hosted in Supabase Storage, not hotlinked)
   await page.waitForTimeout(800);
-  const broken = await page.evaluate(() => Array.from(document.querySelectorAll("img")).filter(i => {
-    if (i.naturalWidth === 0 && i.src.includes("unsplash")) return false; // external image load delay in headless
-    return !i.complete || i.naturalWidth === 0;
-  }).map(i => i.src));
+  const broken = await page.evaluate(() => Array.from(document.querySelectorAll("img")).filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src));
   expect(broken).toEqual([]);
 
   // Mobile responsive
   await page.setViewportSize({ width: 375, height: 667 });
   await expect(page.locator("#mainGalleryImg")).toBeVisible();
-  await expect(page.locator(".thumb-btn")).toBeVisible();
+  await expect(page.locator(".thumb-btn").first()).toBeVisible();
 
   // No errors
   const realErrors = errors.filter(e => !e.includes("turbopack") && !e.includes("ignored package-lock"));

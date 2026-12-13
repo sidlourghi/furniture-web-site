@@ -27,7 +27,7 @@ test("Full site interaction audit — click every nav, link, card, gallery, CTA,
   // 3. Product page — thumbnail click + main image update
   await page.goto("/product/klint-recline");
   await expect(page.locator("#mainGalleryImg")).toBeVisible();
-  await expect(page.locator(".thumb-btn")).toBeVisible();
+  await expect(page.locator(".thumb-btn").first()).toBeVisible();
   await page.locator(".thumb-btn").first().click();
   await expect(page.locator(".thumb-btn.ring-2")).toBeVisible();
 
