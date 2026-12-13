@@ -33,7 +33,7 @@ test.describe("Phase 3B WhatsApp Ordering Flow", () => {
 
     await page.fill("#name", "Karim Benali");
     await page.fill("#phone", "+213551234567");
-    await page.fill("#wilaya", "Algiers");
+    await page.selectOption("#wilaya", "16 - Alger");
     await page.fill("#address", "14 Rue Didouche Mourad");
     await page.fill("#notes", "Delivery after 2pm please");
 
@@ -46,7 +46,7 @@ test.describe("Phase 3B WhatsApp Ordering Flow", () => {
     await expect(page.getByText("Karim Benali").first()).toBeVisible();
     await expect(page.getByText("+213551234567").first()).toBeVisible();
     await expect(page.getByText("14 Rue Didouche Mourad")).toBeVisible();
-    await expect(page.getByText("Algiers").first()).toBeVisible();
+    await expect(page.getByText("Alger").first()).toBeVisible();
 
     // 7. Verify confirmation page does NOT claim payment was completed
     await expect(page.getByText(/no payment has been processed online/i)).toBeVisible();
@@ -64,7 +64,7 @@ test.describe("Phase 3B WhatsApp Ordering Flow", () => {
     expect(decodedUrl).toContain("Order: AT-");
     expect(decodedUrl).toContain("Name: Karim Benali");
     expect(decodedUrl).toContain("Phone: +213551234567");
-    expect(decodedUrl).toContain("Wilaya: Algiers");
+    expect(decodedUrl).toContain("Wilaya: 16 - Alger");
     expect(decodedUrl).toContain("Address: 14 Rue Didouche Mourad");
     expect(decodedUrl).toContain("Notes: Delivery after 2pm please");
     expect(decodedUrl).toContain("klint-recline");
@@ -111,7 +111,7 @@ test.describe("Phase 3B WhatsApp Ordering Flow", () => {
     await expect(page).toHaveURL(/\/checkout/);
     await page.fill("#name", "Samir Bouzid");
     await page.fill("#phone", "+213550998877");
-    await page.fill("#wilaya", "Oran");
+    await page.selectOption("#wilaya", "31 - Oran");
     await page.fill("#address", "Boulevard de la Soummam");
 
     await page.getByRole("button", { name: /confirm order/i }).click();
