@@ -1,12 +1,26 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { siteConfig } from "@/lib/config";
+
+type TrackedOrder = {
+  order_id: string;
+  status: string;
+  payment_status: string | null;
+  subtotal: number;
+  created_at: string;
+  customer_name: string;
+  customer_phone: string;
+  wilaya: string;
+};
+type TrackedItem = { slug: string; quantity: number; price_base: number };
+type TrackResult = { ok: boolean; data?: { order?: TrackedOrder; items?: TrackedItem[] }; error?: string };
 
 export default function OrderTrackingPage() {
   const [orderId, setOrderId] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ ok: boolean; data?: any; error?: string } | null>(null);
+  const [result, setResult] = useState<TrackResult | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,15 +69,15 @@ export default function OrderTrackingPage() {
           <div className="grid md:grid-cols-3 gap-4 text-sm mb-4">
             <div><div className="text-neutral-400 text-xs">Status</div><div className="font-medium text-neutral-200">{result.data.order?.status}</div></div>
             <div><div className="text-neutral-400 text-xs">Payment</div><div className="font-medium">{result.data.order?.payment_status || 'unverified'}</div></div>
-            <div><div className="text-neutral-400 text-xs">Total</div><div className="font-medium">{result.data.order?.subtotal}</div></div>
+            <div><div className="text-neutral-400 text-xs">Total</div><div className="font-medium">{siteConfig.currencySymbol}{(result.data.order?.subtotal ?? 0).toLocaleString()}</div></div>
           </div>
-          <div className="text-xs text-neutral-400 mb-3">Created: {new Date(result.data.order?.created_at).toLocaleString()}</div>
+          <div className="text-xs text-neutral-400 mb-3">Created: {result.data.order?.created_at ? new Date(result.data.order.created_at).toLocaleString() : "—"}</div>
           <h3 className="text-xs uppercase tracking-widest text-neutral-500 mb-2">Items</h3>
           <table className="w-full text-sm border-collapse">
             <thead><tr className="border-b border-neutral-800 text-neutral-400 text-xs"><th className="text-left py-1">Item</th><th className="text-left py-1">Qty</th><th className="text-left py-1">Price</th></tr></thead>
             <tbody>
-              {(result.data.items || []).map((it: any) => (
-                <tr key={it.slug} className="border-b border-neutral-900"><td className="py-1">{it.slug}</td><td className="py-1">{it.quantity}</td><td className="py-1">{it.price_base}</td></tr>
+              {(result.data.items || []).map((it) => (
+                <tr key={it.slug} className="border-b border-neutral-900"><td className="py-1">{it.slug}</td><td className="py-1">{it.quantity}</td><td className="py-1">{siteConfig.currencySymbol}{it.price_base.toLocaleString()}</td></tr>
               ))}
             </tbody>
           </table>

@@ -13,10 +13,7 @@ export function useCartProducts(items: CartItem[]) {
   const [products, setProducts] = useState<Record<string, Product>>({});
 
   useEffect(() => {
-    if (!slugsKey) {
-      setProducts({});
-      return;
-    }
+    if (!slugsKey) return;
     let cancelled = false;
     fetch(`/api/products?slugs=${encodeURIComponent(slugsKey)}`)
       .then((res) => res.json())
@@ -31,5 +28,5 @@ export function useCartProducts(items: CartItem[]) {
     };
   }, [slugsKey]);
 
-  return products;
+  return slugsKey ? products : {};
 }

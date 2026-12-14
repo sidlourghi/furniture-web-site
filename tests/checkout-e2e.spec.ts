@@ -88,8 +88,7 @@ test.describe("Phase 3B WhatsApp Ordering Flow", () => {
     const url = getWhatsAppUrl(msg, "");
     expect(url).toBeNull();
 
-    const urlUndefined = getWhatsAppUrl(msg, undefined);
-    // If env is set it uses env, but with explicit empty string it returns null
+    // With explicit empty/whitespace string it returns null regardless of env
     expect(getWhatsAppUrl(msg, "   ")).toBeNull();
   });
 

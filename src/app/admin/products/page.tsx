@@ -4,6 +4,18 @@ import { createClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ProductRowActions } from "./row-actions";
+import { siteConfig } from "@/lib/config";
+
+type ProductRow = {
+  id: string;
+  name: string;
+  slug: string;
+  category: string | null;
+  price_base: number | null;
+  active: boolean | null;
+  stock_quantity: number | null;
+  stock_low_threshold: number | null;
+};
 
 export default async function AdminProductsPage() {
   const supabase = await createServerSupabaseClient();
@@ -12,10 +24,10 @@ export default async function AdminProductsPage() {
 
   const url = serverRoleSupabaseUrl || (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/rest\/v1\/?$/, "");
   const key = serverRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  let products: any[] = [];
+  let products: ProductRow[] = [];
   if (url && key) {
     const sb = createClient(url, key);
-    const { data } = await sb.from("products").select("*, product_colors(name), product_sizes(label), product_specs(spec_key, spec_value), product_photos(storage_path, is_primary)").order("created_at", { ascending: false });
+    const { data } = await sb.from("products").select("id, name, slug, category, price_base, active, stock_quantity, stock_low_threshold").order("created_at", { ascending: false }).returns<ProductRow[]>();
     products = data || [];
   }
 
@@ -39,12 +51,12 @@ export default async function AdminProductsPage() {
           </tr>
         </thead>
         <tbody>
-          {products.map((p: any) => (
+          {products.map((p) => (
             <tr key={p.id} className="border-b border-neutral-900 hover:bg-neutral-900/50">
               <td className="py-3 pr-4 font-medium">{p.name}</td>
               <td className="py-3 pr-4 font-mono text-xs text-neutral-400">{p.slug}</td>
               <td className="py-3 pr-4 text-neutral-300">{p.category || "—"}</td>
-              <td className="py-3 pr-4">${(p.price_base || 0).toLocaleString()}</td>
+              <td className="py-3 pr-4">{siteConfig.currencySymbol}{(p.price_base || 0).toLocaleString()}</td>
               <td className="py-3 pr-4"><span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-medium ${p.active ? "bg-emerald-900/60 text-emerald-200" : "bg-rose-900/60 text-rose-200"}`}>{p.active ? "Active" : "Inactive"}</span></td>
               <td className="py-3 pr-4 text-xs text-neutral-300">{p.stock_quantity ?? 0}</td>
               <td className="py-3 pr-4 text-xs text-neutral-300">{p.stock_low_threshold ?? 3}</td>

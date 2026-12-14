@@ -29,10 +29,6 @@ export function AddToBagButton({ slug, stockQuantity, label, isOutOfStock }: { s
         <span id="addToBagLabel">{isOutOfStock ? "Out of Stock" : label}</span>
       </button>
       {message && <p id="cartStockMsg" className="text-[#ba1a1a] text-[12px]">{message}</p>}
-      <button type="button" className="w-full py-3.5 px-6 rounded-xl bg-[#F5F5F7] text-[#1a1b1f] font-body-md text-[15px] font-medium hover:bg-[#eeedf3] transition-colors flex items-center justify-center gap-2">
-        <span className="font-specs-code text-[10px] uppercase tracking-widest text-[#77767b]">Pay with</span>
-        <span className="font-headline-sm text-[15px] text-[#1a1b1f]">Apple Pay</span>
-      </button>
     </form>
   );
 }

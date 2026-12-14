@@ -1,7 +1,7 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 // Full flow helper: add product to cart, go through checkout, submit, land on confirmation
-async function completeOrder(page: any, name = "Karim Test", phone = "+213551234567", wilaya = "16 - Alger", address = "1 Rue Test") {
+async function completeOrder(page: Page, name = "Karim Test", phone = "+213551234567", wilaya = "16 - Alger", address = "1 Rue Test") {
   await page.goto("/product/klint-recline");
   await page.locator("#addToBagBtn").click();
   await expect(page).toHaveURL(/\/cart/);
