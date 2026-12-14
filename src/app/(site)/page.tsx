@@ -1,9 +1,11 @@
 import { HeroSection } from "@/components/hero-section";
+import { getProductBySlug } from "@/lib/products";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const featured = await getProductBySlug("klint-recline");
   return (
     <div>
-      <HeroSection />
+      <HeroSection product={featured} />
     </div>
   );
 }

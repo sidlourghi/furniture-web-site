@@ -5,13 +5,14 @@ import { AddToBagButton } from "./add-to-bag-button";
 import { ProductImage } from "@/components/product-image";
 
 
-import { getProductBySlug } from "@/lib/products";
+import { getProductBySlug, getProducts } from "@/lib/products";
 import { notFound } from "next/navigation";
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
+  const related = (await getProducts(product.category)).filter((r) => r.slug !== slug).slice(0, 3);
   const { stock_quantity, stock_low_threshold = 3, in_stock } = product;
   // stock_quantity is only tracked for Supabase-backed products; seed/fallback
   // products only know in_stock, so treat "untracked" as unlimited rather than zero.
@@ -179,18 +180,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <span className="font-label-sm text-[11px] uppercase tracking-[0.08em] text-[#765840] font-semibold">Atelier Studio Collection</span>
-                  <div className="flex items-center gap-1.5 bg-[#F5F5F7] px-2.5 py-1 rounded-full">
-                    <span className="material-symbols-outlined text-[#d4a843] text-[15px] fill-current" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                    <span className="font-specs-code text-[11px] font-semibold text-[#1a1b1f]">4.96</span>
-                    <span className="font-specs-code text-[11px] text-[#77767b]">(64 reviews)</span>
-                  </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#77767b] font-specs-code text-[11px]">{stockStatus}</span>
               </div>
               <h1 className="font-headline-lg text-[28px] md:text-[36px] font-semibold tracking-tight text-[#1a1b1f] leading-[1.15]">{p.name}</h1>
               <div className="flex items-baseline gap-3 mt-1">
                 <span className="font-display-mobile text-[28px] md:text-[36px] text-[#1a1b1f] font-semibold tracking-tight" id="priceDisplay">{p.price}</span>
-                <span className="font-body-sm text-[13px] text-[#77767b]">or $310/mo for 12 mo at 0% APR</span>
               </div>
 
               <p className="font-body-md text-[15px] text-[#46464a] leading-relaxed">{p.description}</p>
@@ -248,18 +243,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
               </div>
 
-              {/* AR Preview Button */}
-              <button type="button" className="w-full flex items-center justify-between p-4 rounded-xl bg-[#F5F5F7]/60 hover:bg-[#F5F5F7] text-[#1a1b1f] transition-all group focus:outline-none">
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-[24px] text-[#765840]">view_in_ar</span>
-                  <div className="flex flex-col text-left">
-                    <span className="font-label-md text-[11px] uppercase tracking-wider font-semibold">View In Your Room</span>
-                    <span className="font-specs-code text-[11px] text-[#77767b]">True-Scale 3D LiDAR Projection</span>
-                  </div>
-                </div>
-                <span className="material-symbols-outlined text-[20px] text-[#1a1b1f] group-hover:translate-x-1 transition-transform">arrow_forward</span>
-              </button>
-
               {/* Quantity + Add to Bag */}
               <AddToBagButton slug={product.slug} stockQuantity={effectiveStock} label={'Add to Bag — ' + p.price} isOutOfStock={isOutOfStock} />
 
@@ -291,37 +274,35 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
 
           {/* Related Exhibition */}
-          <section className="mt-20 md:mt-28 flex flex-col gap-6" aria-label="Related pieces">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div>
-                <span className="font-label-sm text-[11px] uppercase tracking-[0.08em] text-[#765840] font-semibold">Architectural Companions</span>
-                <h2 className="font-headline-lg text-[28px] md:text-[36px] font-semibold tracking-tight text-[#1a1b1f] leading-tight mt-2">Curated for the Lounge Suite</h2>
+          {related.length > 0 && (
+            <section className="mt-20 md:mt-28 flex flex-col gap-6" aria-label="Related pieces">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                  <span className="font-label-sm text-[11px] uppercase tracking-[0.08em] text-[#765840] font-semibold">Architectural Companions</span>
+                  <h2 className="font-headline-lg text-[28px] md:text-[36px] font-semibold tracking-tight text-[#1a1b1f] leading-tight mt-2">More from {product.category}</h2>
+                </div>
+                <Link href="/catalog" className="inline-flex items-center gap-2 font-label-md text-[11px] uppercase tracking-[0.08em] text-[#1a1b1f] hover:text-[#765840] transition-colors">
+                  View Complete Catalog
+                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </Link>
               </div>
-              <Link href="/catalog" className="inline-flex items-center gap-2 font-label-md text-[11px] uppercase tracking-[0.08em] text-[#1a1b1f] hover:text-[#765840] transition-colors">
-                View Complete Living Catalog
-                <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                { title: "Viggo Pedestal Stand", price: "$1,120", tag: "SOLID TRAVERTINE", image: "/related/pedestal-stand.jpg", alt: "Pedestal stand" },
-                { title: "Alabaster Floor Column", price: "$890", tag: "BRUSHED BRASS", image: "/related/floor-lamp.jpg", alt: "Floor lamp" },
-                { title: "Saltholm Wool Area Rug", price: "$2,200", tag: "NEW ZEALAND WOOL", image: "/related/wool-rug.jpg", alt: "Wool rug" },
-              ].map(r => (
-                <a key={r.title} href="/catalog" className="group rounded-2xl bg-[#faf8fe] border border-[#E5E5E7]/60 p-5 flex flex-col gap-4 shadow-[0_1px_8px_rgba(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 transition-all duration-500 focus:outline-none">
-                  <div className="aspect-[4/3] rounded-xl bg-[#F5F5F7] overflow-hidden relative">
-                    <img src={r.image} alt={r.alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
-                    <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-[#faf8fe]/90 text-[#1a1b1f] font-specs-code text-[10px] uppercase tracking-wider backdrop-blur">{r.tag}</span>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <span className="font-specs-code text-[11px] text-[#77767b] uppercase tracking-wider">Accent</span>
-                    <h3 className="font-headline-sm text-[20px] text-[#1a1b1f] tracking-tight group-hover:text-[#765840] transition-colors">{r.title}</h3>
-                    <span className="font-body-md text-[15px] font-semibold text-[#1a1b1f] mt-1">{r.price}</span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </section>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {related.map(r => (
+                  <Link key={r.slug} href={`/product/${r.slug}`} className="group rounded-2xl bg-[#faf8fe] border border-[#E5E5E7]/60 p-5 flex flex-col gap-4 shadow-[0_1px_8px_rgba(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 transition-all duration-500 focus:outline-none">
+                    <div className="aspect-[4/3] rounded-xl bg-[#F5F5F7] overflow-hidden relative flex items-center justify-center">
+                      <ProductImage src={r.image} alt={r.name} className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-700 ease-out" />
+                      {r.badge && <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-[#faf8fe]/90 text-[#1a1b1f] font-specs-code text-[10px] uppercase tracking-wider backdrop-blur">{r.badge}</span>}
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="font-specs-code text-[11px] text-[#77767b] uppercase tracking-wider">{r.category}</span>
+                      <h3 className="font-headline-sm text-[20px] text-[#1a1b1f] tracking-tight group-hover:text-[#765840] transition-colors">{r.name}</h3>
+                      <span className="font-body-md text-[15px] font-semibold text-[#1a1b1f] mt-1">{r.price}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </section>
 
 <script dangerouslySetInnerHTML={{ __html: `

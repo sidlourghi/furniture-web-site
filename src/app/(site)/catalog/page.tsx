@@ -62,9 +62,9 @@ export default async function CatalogPage({ searchParams }: { searchParams?: Pro
                       {p.badge}
                     </div>
                   ) : null}
-                  <a href={`/product/${p.slug}`} className="w-full h-full flex items-center justify-center">
+                  <Link href={`/product/${p.slug}`} className="w-full h-full flex items-center justify-center">
                     <ProductImage alt={p.name} className="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-700 ease-out" src={p.image} />
-                  </a>
+                  </Link>
                 </div>
                 <div className="flex flex-col flex-1 justify-between">
                   <div>
@@ -74,9 +74,9 @@ export default async function CatalogPage({ searchParams }: { searchParams?: Pro
                         {p.in_stock ? "In Stock" : "Made to Order"}
                       </span>
                     </div>
-                    <a href={`/product/${p.slug}`}>
+                    <Link href={`/product/${p.slug}`}>
                       <h3 className="font-headline-sm text-[20px] text-[#1a1b1f] tracking-tight mb-1 group-hover:text-[#765840] transition-colors leading-snug">{p.name}</h3>
-                    </a>
+                    </Link>
                     <p className="font-body-sm text-[13px] text-[#46464a] mb-3 line-clamp-2 leading-relaxed">{p.description}</p>
                   </div>
                   <div className="pt-3 border-t border-[#E5E5E7]/60">
@@ -84,7 +84,7 @@ export default async function CatalogPage({ searchParams }: { searchParams?: Pro
                       <span className="font-headline-sm text-[18px] text-[#1a1b1f] font-semibold">{p.price}</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      <a href={`/product/${p.slug}`} className="w-full py-2.5 px-3 rounded-lg bg-[#F5F5F7] text-[#1a1b1f] hover:bg-[#eeedf3] hover:text-[#1a1b1f] font-label-md text-[11px] transition-colors text-center border border-[#E5E5E7]/60">Configure</a>
+                      <Link href={`/product/${p.slug}`} className="w-full py-2.5 px-3 rounded-lg bg-[#F5F5F7] text-[#1a1b1f] hover:bg-[#eeedf3] hover:text-[#1a1b1f] font-label-md text-[11px] transition-colors text-center border border-[#E5E5E7]/60">Configure</Link>
                       <QuickAddButton slug={p.slug} inStock={p.in_stock} stockQuantity={p.stock_quantity} />
                     </div>
                   </div>

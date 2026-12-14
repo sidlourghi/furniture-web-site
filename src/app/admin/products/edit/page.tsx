@@ -4,6 +4,21 @@ import { createClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
+type ProductDetailRow = {
+  id: string;
+  slug: string;
+  name: string;
+  price_base: number | null;
+  category: string | null;
+  description: string | null;
+  active: boolean | null;
+  stock_quantity: number | null;
+  stock_low_threshold: number | null;
+  product_colors?: { name: string | null }[] | null;
+  product_sizes?: { label: string | null }[] | null;
+  product_specs?: { spec_key: string | null; spec_value: string | null }[] | null;
+};
+
 export default async function AdminProductEditPage({ searchParams }: { searchParams?: Promise<{ id?: string } | { [key: string]: string | string[] | undefined }> }) {
   const supabase = await createServerSupabaseClient();
   const user = await getAdminUser(supabase);
@@ -14,7 +29,7 @@ export default async function AdminProductEditPage({ searchParams }: { searchPar
 
   const url = serverRoleSupabaseUrl || (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/rest\/v1\/?$/, "");
   const key = serverRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  let product: any = null;
+  let product: ProductDetailRow | null = null;
   if (url && key && id) {
     const sb = createClient(url, key);
     const { data } = await sb.from("products").select("*, product_colors(name), product_sizes(label), product_specs(spec_key, spec_value), product_photos(storage_path, is_primary)").eq("id", id).single();
@@ -26,9 +41,9 @@ export default async function AdminProductEditPage({ searchParams }: { searchPar
   const isCreate = !product;
   product = product || { id: "", slug: "", name: "", price_base: 0, category: "", description: "", active: true, stock_quantity: 0, stock_low_threshold: 3 };
 
-  const colorsStr = product.product_colors?.map((c: any) => c.name).filter(Boolean).join(", ") || "";
-  const sizesStr = product.product_sizes?.map((s: any) => s.label || s.value).filter(Boolean).join(", ") || "";
-  const specsStr = product.product_specs?.map((sp: any) => `${sp.spec_key || ""}=${sp.spec_value || ""}`).filter((s: string) => s.includes("=")).join("; ") || "";
+  const colorsStr = product.product_colors?.map((c) => c.name).filter(Boolean).join(", ") || "";
+  const sizesStr = product.product_sizes?.map((s) => s.label).filter(Boolean).join(", ") || "";
+  const specsStr = product.product_specs?.map((sp) => `${sp.spec_key || ""}=${sp.spec_value || ""}`).filter((s) => s.includes("=")).join("; ") || "";
 
   return (
     <main className="min-h-screen p-8 bg-neutral-950 text-neutral-50">
@@ -49,9 +64,13 @@ export default async function AdminProductEditPage({ searchParams }: { searchPar
           <label className="flex items-center gap-2 w-1/2"><span className="w-36 inline-block">Low Threshold</span><input type="number" name="stock_low_threshold" min="1" value={product.stock_low_threshold ?? 3} className="w-full bg-neutral-900 border border-neutral-800 rounded px-2 py-1 text-sm" /></label>
         </div>
         <div className="text-sm text-neutral-400">
-          Status: <span className={product.stock_quantity === 0 ? "text-rose-300" : product.stock_quantity <= (product.stock_low_threshold ?? 3) ? "text-amber-300" : "text-emerald-300"}>
-            {product.stock_quantity === 0 ? "Out of Stock" : product.stock_quantity <= (product.stock_low_threshold ?? 3) ? "Low Stock" : "In Stock"}
-          </span>
+          {(() => {
+            const qty = product.stock_quantity ?? 0;
+            const threshold = product.stock_low_threshold ?? 3;
+            const label = qty === 0 ? "Out of Stock" : qty <= threshold ? "Low Stock" : "In Stock";
+            const color = qty === 0 ? "text-rose-300" : qty <= threshold ? "text-amber-300" : "text-emerald-300";
+            return <>Status: <span className={color}>{label}</span></>;
+          })()}
         </div>
         <div className="text-xs text-neutral-500">Colors (comma-separated): <input name="colors" defaultValue={colorsStr} className="w-full bg-neutral-900 border border-neutral-800 rounded px-2 py-1" /></div>
         <div className="text-xs text-neutral-500">Sizes (comma-separated): <input name="sizes" defaultValue={sizesStr} className="w-full bg-neutral-900 border border-neutral-800 rounded px-2 py-1" /></div>

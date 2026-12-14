@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient, serverRoleSupabaseUrl, serverRoleKey } from "@/lib/supabase-server";
+import { getAdminUser } from "@/lib/admin-auth";
 import { createClient } from "@supabase/supabase-js";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   const supabase = await createServerSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const user = await getAdminUser(supabase);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const url = serverRoleSupabaseUrl || (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/rest\/v1\/?$/, "");
   const key = serverRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
   if (!url || !key) return NextResponse.json({ error: "Service role missing" }, { status: 503 });
@@ -17,8 +18,8 @@ export async function GET(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const user = await getAdminUser(supabase);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const url = serverRoleSupabaseUrl || (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/rest\/v1\/?$/, "");
   const key = serverRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
   if (!url || !key) return NextResponse.json({ error: "Service role missing" }, { status: 503 });
@@ -76,8 +77,8 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const user = await getAdminUser(supabase);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const url = serverRoleSupabaseUrl || (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/rest\/v1\/?$/, "");
   const key = serverRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
   if (!url || !key) return NextResponse.json({ error: "Service role missing" }, { status: 503 });
@@ -97,8 +98,8 @@ export async function DELETE(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const supabase = await createServerSupabaseClient();
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const user = await getAdminUser(supabase);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const formData = await req.formData();
   const id = (formData.get("id") as string || "").trim();

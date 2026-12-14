@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { siteConfig } from "@/lib/config";
 
 export function Footer() {
   return (
@@ -45,20 +46,14 @@ export function Footer() {
           <div>
             <h4 className="font-label-md text-[12px] uppercase tracking-[0.04em] text-on-surface mb-5">Gazette & Releases</h4>
             <p className="font-body-sm text-[13px] text-on-surface-variant mb-4">Receive seasonal monographs, limited drops, and private salon invites.</p>
-            <form className="flex items-center bg-white rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)] px-1 py-1 gap-2" onSubmit={e => e.preventDefault()}>
-              <input type="email" placeholder="Your email" className="bg-transparent px-3 text-[13px] text-on-surface placeholder:text-outline focus:outline-none w-full" />
-              <button type="submit" className="bg-primary text-on-primary font-label-md text-[11px] uppercase tracking-wider px-4 py-2 rounded-full hover:bg-[#2D2D2F] transition-colors shrink-0">Subscribe</button>
-            </form>
+            <a href={`mailto:${siteConfig.conciergeEmail}?subject=Gazette%20signup`} className="inline-block bg-primary text-on-primary font-label-md text-[11px] uppercase tracking-wider px-4 py-2 rounded-full hover:bg-[#2D2D2F] transition-colors">
+              Email to Subscribe
+            </a>
           </div>
         </div>
 
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#E5E5E7]/60">
           <span className="font-specs-code text-[12px] text-on-surface-variant tracking-[0.02em]">© 2025 ATELIER. All rights reserved.</span>
-          <div className="flex items-center gap-6 font-specs-code text-[12px] text-on-surface-variant tracking-[0.02em]">
-            <Link href="/catalog" className="hover:text-on-surface transition-colors">Privacy Policy</Link>
-            <Link href="/catalog" className="hover:text-on-surface transition-colors">Terms of Specification</Link>
-            <Link href="/catalog" className="hover:text-on-surface transition-colors">Sustainability Index</Link>
-          </div>
         </div>
       </div>
     </footer>

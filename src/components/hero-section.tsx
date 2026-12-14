@@ -4,19 +4,17 @@ import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
+import type { Product } from "@/lib/products-types";
 import {
-  Maximize2,
-  Sparkles,
   Ruler,
   ShieldCheck,
-  Star,
   Truck,
   Calendar,
   ShoppingBag,
   Plus,
 } from "lucide-react";
 
-export function HeroSection() {
+export function HeroSection({ product }: { product: Product | null }) {
   const router = useRouter();
   const { add } = useCart();
   const [selectedFinish, setSelectedFinish] = useState("Natural Nordic Oak");
@@ -71,16 +69,8 @@ export function HeroSection() {
                   Specimen No. 12
                 </span>
                 <span className="bg-[#FDD5B6] text-[#785B42] px-3 py-1 rounded-full text-[11px] font-semibold">
-                  In Stock Studio Launch
+                  {product?.in_stock === false ? "Made to Order" : "In Stock Studio Launch"}
                 </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button aria-label="AR View" className="p-2 rounded-full bg-[#EEEDF3] hover:bg-[#E3E2E7] transition-colors text-[#1A1B1F]">
-                  <Sparkles size={16} />
-                </button>
-                <button aria-label="Fullscreen" className="p-2 rounded-full bg-[#EEEDF3] hover:bg-[#E3E2E7] transition-colors text-[#1A1B1F]">
-                  <Maximize2 size={16} />
-                </button>
               </div>
             </div>
 
@@ -152,15 +142,10 @@ export function HeroSection() {
               {/* Header */}
               <div className="flex items-center justify-between mb-2">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-[#46464A]">Living Seating</span>
-                <div className="flex items-center gap-1 text-[#765840]">
-                  <Star size={14} className="fill-[#765840]" />
-                  <span className="font-mono text-[12px] text-[#1A1B1F] font-semibold">4.96</span>
-                  <span className="font-mono text-[12px] text-[#46464A]">(48)</span>
-                </div>
               </div>
 
               <h2 className="text-[24px] font-semibold text-[#030304] leading-tight mb-2">
-                Klint Recline Lounge & Ottoman
+                {product?.name || "Klint Recline Lounge & Ottoman"}
               </h2>
               <p className="text-[14px] text-[#46464A] leading-relaxed mb-5">
                 A sculptural retreat balancing weightless suspension with grounded organic timber architecture.
@@ -168,10 +153,7 @@ export function HeroSection() {
 
               {/* Price */}
               <div className="bg-[#F4F3F8] p-4 rounded-xl mb-5 flex items-baseline justify-between">
-                <div>
-                  <span className="text-[24px] font-bold text-[#030304]">185,000</span>
-                  <span className="font-mono text-[12px] text-[#46464A] ml-1.5">DZD</span>
-                </div>
+                <span className="text-[24px] font-bold text-[#030304]">{product?.price || "—"}</span>
                 <span className="font-mono text-[11px] text-[#765840] font-semibold">Custom Atelier Edition</span>
               </div>
 
@@ -244,11 +226,16 @@ export function HeroSection() {
             <div className="flex flex-col gap-2.5 pt-2">
               <button
                 type="button"
-                onClick={() => { add("klint-recline", 1, 999); router.push("/cart"); }}
-                className="w-full h-12 rounded-xl bg-[#030304] text-white text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-[#1D1D1F] transition-all shadow-md"
+                disabled={!product || !product.in_stock}
+                onClick={() => {
+                  if (!product) return;
+                  add(product.slug, 1, product.stock_quantity ?? (product.in_stock ? 999 : 0));
+                  router.push("/cart");
+                }}
+                className="w-full h-12 rounded-xl bg-[#030304] text-white text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-[#1D1D1F] transition-all shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ShoppingBag size={18} />
-                Order Specimen Request
+                {product?.in_stock === false ? "Out of Stock" : "Order Specimen Request"}
               </button>
             </div>
           </div>

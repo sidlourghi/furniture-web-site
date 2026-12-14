@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     // Fetch items safely (only slug/qty/price_base)
     const { data: items } = await sb.from("order_items").select("slug, quantity, price_base").eq("order_id", order.id);
     return NextResponse.json({ ok: true, order, items: items || [] });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || "Failed." }, { status: 500 });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Failed." }, { status: 500 });
   }
 }

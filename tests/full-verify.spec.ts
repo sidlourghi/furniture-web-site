@@ -1,12 +1,12 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
-function addConsoleTracking(page: any) {
+function addConsoleTracking(page: Page) {
   const errors: string[] = [];
-  page.on("pageerror", (err: any) => errors.push(`pageerror: ${err.message}`));
-  page.on("console", (msg: any) => {
+  page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
+  page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(`console.error: ${msg.text()}`);
   });
-  page.on("response", async (resp: any) => {
+  page.on("response", async (resp) => {
     if (resp.status() >= 400) errors.push(`network ${resp.status()}: ${resp.url()}`);
   });
   return () => ({ errors });

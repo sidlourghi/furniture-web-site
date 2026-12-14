@@ -1,6 +1,5 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import type { Product } from "@/lib/products-types";
 
 export type CartItem = { slug: string; qty: number; stock_quantity?: number };
 
@@ -12,7 +11,6 @@ interface CartCtx {
   dec: (slug: string) => void;
   clear: () => void;
   count: number;
-  subtotal: number;
 }
 
 const CartContext = createContext<CartCtx>({
@@ -23,20 +21,25 @@ const CartContext = createContext<CartCtx>({
   dec: () => {},
   clear: () => {},
   count: 0,
-  subtotal: 0,
 });
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  // Must stay false through the first client render (no localStorage during
+  // SSR) and flip only after mount, or a returning visitor's non-empty cart
+  // causes a hydration mismatch the instant this reads real data.
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem("atelier_cart");
-      if (saved) {
-        setItems(JSON.parse(saved));
-      }
-    } catch (e) {}
+      // Reading localStorage is only possible post-mount; there's no external
+      // subscription to sync from, so this one-time load has no effect-free form.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved) setItems(JSON.parse(saved));
+    } catch {
+      // storage unavailable (private browsing, quota) — cart still works in-memory
+    }
     setHydrated(true);
   }, []);
 
@@ -44,7 +47,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (hydrated) {
       try {
         localStorage.setItem("atelier_cart", JSON.stringify(items));
-      } catch (e) {}
+      } catch {
+        // storage unavailable (private browsing, quota) — cart still works in-memory
+      }
     }
   }, [items, hydrated]);
 
@@ -83,10 +88,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const count = items.reduce((s, i) => s + i.qty, 0);
-  const subtotal = items.reduce((s, i) => s + i.qty, 0); // ponytail: real subtotal computed per-product in checkout; only counts qty here
 
   return (
-    <CartContext.Provider value={{ items, add, remove, inc, dec, clear, count, subtotal }}>
+    <CartContext.Provider value={{ items, add, remove, inc, dec, clear, count }}>
       {children}
     </CartContext.Provider>
   );

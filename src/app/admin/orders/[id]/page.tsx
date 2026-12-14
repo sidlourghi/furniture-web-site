@@ -4,6 +4,9 @@ import { createClient } from "@supabase/supabase-js";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { OrderStatusForm } from "./order-status-form";
+import { siteConfig } from "@/lib/config";
+
+type OrderItemRow = { slug: string; quantity: number; price_base: number };
 
 export default async function AdminOrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,7 +19,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
   const { data: order, error: orderErr } = await sb.from("orders").select("*").eq("id", id).single();
   if (!order || orderErr) return notFound();
 
-  const { data: items } = await sb.from("order_items").select("slug, quantity, price_base").eq("order_id", id);
+  const { data: items } = await sb.from("order_items").select("slug, quantity, price_base").eq("order_id", id).returns<OrderItemRow[]>();
 
   return (
     <main className="min-h-screen p-8 bg-neutral-950 text-neutral-50">
@@ -35,7 +38,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
         <section className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
           <h2 className="text-xs uppercase tracking-widest text-neutral-500 mb-3">Order</h2>
           <div className="text-sm">Status: <span className="font-medium text-neutral-200">{order.status}</span></div>
-          <div className="text-sm">Subtotal: <span className="font-medium">{order.subtotal}</span></div>
+          <div className="text-sm">Subtotal: <span className="font-medium">{siteConfig.currencySymbol}{Number(order.subtotal).toLocaleString()}</span></div>
           <div className="text-sm">Created: {new Date(order.created_at).toLocaleString()}</div>
         </section>
         <section className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5">
@@ -53,8 +56,8 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
           <table className="w-full text-sm border-collapse">
             <thead><tr className="text-left text-neutral-400 border-b border-neutral-800"><th className="py-1 pr-4">Slug</th><th className="py-1 pr-4">Qty</th><th className="py-1 pr-4">Price</th></tr></thead>
             <tbody>
-              {(items || []).map((it: any) => (
-                <tr key={it.slug} className="border-b border-neutral-900"><td className="py-2 pr-4">{it.slug}</td><td className="py-2 pr-4">{it.quantity}</td><td className="py-2 pr-4">{it.price_base}</td></tr>
+              {(items || []).map((it) => (
+                <tr key={it.slug} className="border-b border-neutral-900"><td className="py-2 pr-4">{it.slug}</td><td className="py-2 pr-4">{it.quantity}</td><td className="py-2 pr-4">{siteConfig.currencySymbol}{it.price_base.toLocaleString()}</td></tr>
               ))}
             </tbody>
           </table>

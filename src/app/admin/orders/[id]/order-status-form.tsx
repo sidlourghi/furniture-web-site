@@ -33,8 +33,8 @@ export function OrderStatusForm({
         setFeedback({ text: "Updated successfully", isError: false });
         window.location.reload();
       }
-    } catch (err: any) {
-      setFeedback({ text: err?.message || "Network error", isError: true });
+    } catch (err) {
+      setFeedback({ text: err instanceof Error ? err.message : "Network error", isError: true });
     } finally {
       setSaving(false);
     }
