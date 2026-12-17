@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
+import { ProductImage } from "@/components/product-image";
 import type { Product } from "@/lib/products-types";
 import {
   Ruler,
@@ -76,14 +76,11 @@ export function HeroSection({ product }: { product: Product | null }) {
 
             {/* Hero Image Container with Hotspots */}
             <div className="relative flex-1 w-full flex items-center justify-center my-4 group min-h-[320px]">
-              <Image
-                src="https://lh3.googleusercontent.com/aida/AEtjO1UQu9FoqtWhVglIuqj59GDK1HQehF97q1i-1cb7qP3IMquQeu4FByDVYju3ik8N3VmgB_u8dmjRVkFmFr58O-wetmK-Pne9lesj6ux-bmZWDV7mjEgOo8fDJK0ptZMOrZmT8hcg3AYNxcyPad1k1o85HY2uT22humyyRqwmIzLjmKgpu3QGAi9FWd5F3ORy7WszKwZ1E2K6rnmwuYEbeP1fj56lVBKa3Z6vHE0j0FMMRARt5kTQK_zxBEg"
-                alt="Klint Recline Lounge and Ottoman"
-                width={700}
-                height={480}
+              <ProductImage
+                src={product?.image}
+                alt={product?.name || "Klint Recline Lounge and Ottoman"}
+                className="max-h-[440px] w-auto object-contain transition-transform duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.02]"
                 priority
-                unoptimized
-                className="max-h-[440px] w-auto object-contain transition-transform duration-700 ease-out group-hover:scale-[1.02]"
               />
 
               {/* Hotspot 1: Bouclé Fabric */}

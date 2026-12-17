@@ -21,6 +21,14 @@
   --color-surface-container-high: #e9e7ed;
   --color-surface-container-highest: #e3e2e7;
   --color-on-surface-variant: #46464a;
+
+  --color-border: #e5e5e7;
+  --color-danger: #ba1a1a;
+  --color-on-surface-hover: #2d2d2f;
+  --color-swatch-natural: #ddd7c5;
+  --color-swatch-fabric: #edece8;
+  --color-accent-fg: #ffc370;
+  --color-accent-bg: #2b1a00;
 }
 
 html {
